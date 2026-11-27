@@ -25,11 +25,12 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Kategori bulunamadı." }, { status: 404 });
     }
 
-    const topicQuery = catDef.githubTopics.slice(0, 2).map((t) => `topic:${t}`).join(" OR ");
+    const primaryTopic = catDef.githubTopics[0];
     const subTerm = sub ? ` ${sub.split(/[\s&/]+/)[0]}` : "";
 
     const searchResult = await searchGitHubRepositories({
-      q: `(${topicQuery})${subTerm}`,
+      q: `${subTerm.trim() || catDef.keywords[0] || catDef.nameEn}`.trim(),
+      topic: primaryTopic,
       minStars: 200,
       sort: "stars",
       includeAbandoned: false,

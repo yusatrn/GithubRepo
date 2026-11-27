@@ -574,7 +574,7 @@ export function getSmartPresetFilters(preset: SmartPresetId): {
         titleTr: "Yeni Başlayanlar İçin En İyiler",
         descriptionTr: "Öğretici, iyi dokümante edilmiş ve katkıya açık projeler.",
         filters: {
-          q: "topic:good-first-issue OR topic:beginner-friendly OR topic:education",
+          q: "beginner tutorial roadmap",
           minStars: 300,
           pushedAfter: daysAgo(180),
           sort: "stars",
@@ -586,7 +586,8 @@ export function getSmartPresetFilters(preset: SmartPresetId): {
         titleTr: "Geliştiriciler İçin En İyiler",
         descriptionTr: "Günlük geliştirme hızını artıran CLI, SDK ve üretkenlik araçları.",
         filters: {
-          q: "topic:developer-tools OR topic:cli OR topic:devtools",
+          q: "cli devtools",
+          topic: "developer-tools",
           minStars: 1500,
           pushedAfter: daysAgo(90),
           sort: "stars",
@@ -598,7 +599,8 @@ export function getSmartPresetFilters(preset: SmartPresetId): {
         titleTr: "Startup Kurmak İçin En İyiler",
         descriptionTr: "Hızlı ürünleştirmeye uygun SaaS altyapıları ve iş uygulamaları.",
         filters: {
-          q: "topic:saas OR topic:self-hosted OR topic:boilerplate",
+          q: "saas boilerplate",
+          topic: "self-hosted",
           minStars: 500,
           pushedAfter: daysAgo(120),
           sort: "stars",
@@ -610,7 +612,8 @@ export function getSmartPresetFilters(preset: SmartPresetId): {
         titleTr: "En İyi Yapay Zeka Araçları",
         descriptionTr: "Aktif geliştirilen LLM, ajan ve otomasyon projeleri.",
         filters: {
-          q: "topic:ai OR topic:llm OR topic:ai-agent",
+          q: "llm agent",
+          topic: "ai",
           minStars: 1000,
           pushedAfter: daysAgo(60),
           sort: "stars",
@@ -666,9 +669,10 @@ export function getSmartPresetFilters(preset: SmartPresetId): {
     case "commercial":
       return {
         titleTr: "Ticari Ürün Geliştirmeye Uygun",
-        descriptionTr: "MIT veya Apache-2.0 lisanslı, ticari kullanıma açık güçlü projeler.",
+        descriptionTr: "MIT lisanslı, ticari kullanıma açık güçlü SaaS, API ve çerçeve projeleri.",
         filters: {
-          q: "(license:mit OR license:apache-2.0) (topic:saas OR topic:api OR topic:framework)",
+          q: "saas api framework",
+          license: "mit",
           minStars: 1000,
           pushedAfter: daysAgo(120),
           sort: "stars",
