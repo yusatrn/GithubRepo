@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f3f6;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --accent: #10b981;
+  --accent-hover: #059669;
+}
+
+.dark {
+  --bg-canvas: #0b0d11;
+  --bg-surface: #12151c;
+  --bg-elevated: #181c26;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b95a5;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent: #10b981;
+  --accent-hover: #34d399;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* README Markdown prose styling */
+.readme-prose {
+  font-size: 0.925rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.readme-prose h1,
+.readme-prose h2,
+.readme-prose h3,
+.readme-prose h4 {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.65rem;
+  letter-spacing: -0.015em;
+}
+
+.readme-prose h1 {
+  font-size: 1.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.readme-prose h2 {
+  font-size: 1.2rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.readme-prose h3 {
+  font-size: 1.05rem;
+}
+
+.readme-prose p {
+  margin-bottom: 0.9rem;
+}
+
+.readme-prose ul,
+.readme-prose ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.readme-prose ul {
+  list-style-type: disc;
+}
+
+.readme-prose ol {
+  list-style-type: decimal;
+}
+
+.readme-prose li {
+  margin-bottom: 0.3rem;
+}
+
+.readme-prose a {
+  color: #10b981;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.readme-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  padding: 0.15rem 0.38rem;
+  border-radius: 0.35rem;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.readme-prose pre {
+  background: #0d1016;
+  color: #e2e8f0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.readme-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.readme-prose blockquote {
+  border-left: 3px solid #10b981;
+  padding-left: 1rem;
+  color: var(--text-muted);
+  margin: 1rem 0;
+}
+
+.readme-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.readme-prose th,
+.readme-prose td {
+  border: 1px solid var(--border-subtle);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.readme-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  display: inline-block;
+}

@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String              @id @default(cuid())
+  email          String              @unique
+  name           String
+  avatarUrl      String?
+  preferredTheme String              @default("dark")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  savedProjects  SavedProject[]
+  searchHistory  SearchHistory[]
+  comparisons    ProjectComparison[]
+}
+
+model Category {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  nameTr        String
+  nameEn        String
+  descriptionTr String
+  icon          String
+  subcategories String[]
+  createdAt     DateTime     @default(now())
+  repositories  Repository[] @relation("PrimaryCategory")
+}
+
+model Repository {
+  id                String                  @id @default(cuid())
+  githubId          Int                     @unique
+  fullName          String                  @unique
+  owner             String
+  name              String
+  ownerAvatarUrl    String?
+  description       String?
+  homepageUrl       String?
+  htmlUrl           String
+  language          String?
+  languagesJson     Json?
+  stars             Int                     @default(0)
+  forks             Int                     @default(0)
+  openIssues        Int                     @default(0)
+  watchers          Int                     @default(0)
+  contributorsCount Int?
+  license           String?
+  topics            String[]                @default([])
+  defaultBranch     String                  @default("main")
+  sizeKb            Int                     @default(0)
+  isArchived        Boolean                 @default(false)
+  isFork            Boolean                 @default(false)
+  hasWiki           Boolean                 @default(false)
+  hasIssues         Boolean                 @default(true)
+  hasPages          Boolean                 @default(false)
+  readmeContent     String?                 @db.Text
+  readmeFetchedAt   DateTime?
+  createdAtGithub   DateTime
+  updatedAtGithub   DateTime
+  pushedAtGithub    DateTime
+  lastSyncedAt      DateTime                @default(now())
+  isAbandoned       Boolean                 @default(false)
+  abandonmentReason String?
+  primaryCategoryId String?
+  primaryCategory   Category?               @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id])
+  subCategory       String?
+  secondaryTags     String[]                @default([])
+  analyses          AiAnalysis[]
+  scores            ProjectScore[]
+  savedBy           SavedProject[]
+  comparisonItems   ProjectComparisonItem[]
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  @@index([stars(sort: Desc)])
+  @@index([language])
+  @@index([primaryCategoryId])
+  @@index([isAbandoned])
+  @@index([pushedAtGithub(sort: Desc)])
+}
+
+model AiAnalysis {
+  id                      String     @id @default(cuid())
+  repositoryId            String
+  repository              Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  engine                  String     @default("heuristic") // "openai" | "heuristic"
+  modelName               String     @default("structural-v1")
+  purpose                 String     @db.Text
+  problemSolved           String     @db.Text
+  usefulness              String     @db.Text
+  mainFeatures            String[]
+  technologies            String[]
+  installationDifficulty  String     // "Kolay" | "Orta" | "İleri"
+  installationSteps       String[]
+  documentationQuality    String     @db.Text
+  codeQualityIndicators   String     @db.Text
+  maintenanceStatus       String     @db.Text
+  communityActivity       String     @db.Text
+  useCases                String[]
+  advantages              String[]
+  disadvantages           String[]
+  potentialRisks          String[]
+  recommendedAlternatives String[]
+  audienceFit             String[]   @default([]) // e.g., ["Yeni Başlayanlar", "Geliştiriciler", "Startup"]
+  commercialPotential     String     @default("Orta")
+  aiDisclaimer            String     @db.Text
+  generatedAt             DateTime   @default(now())
+  expiresAt               DateTime
+
+  @@index([repositoryId, generatedAt(sort: Desc)])
+}
+
+model ProjectScore {
+  id                       String     @id @default(cuid())
+  repositoryId             String
+  repository               Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  overallScore             Int        // 0-100
+  codeQualityScore         Int        // 0-20
+  documentationScore       Int        // 0-15
+  communityScore           Int        // 0-15
+  maintenanceScore         Int        // 0-15
+  usefulnessScore          Int        // 0-20
+  securityReliabilityScore Int        // 0-15
+  measurableMetricsJson    Json       // Strict measurable GitHub metrics
+  aiEstimatesJson          Json       // Strict AI-estimated breakdown & rationale
+  calculatedAt             DateTime   @default(now())
+
+  @@index([repositoryId, calculatedAt(sort: Desc)])
+  @@index([overallScore(sort: Desc)])
+}
+
+model SavedProject {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repositoryId String
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  notes        String?    @db.Text
+  tags         String[]   @default([])
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, repositoryId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model SearchHistory {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query            String
+  isNaturalLang    Boolean  @default(false)
+  parsedIntentJson Json?
+  filtersJson      Json?
+  resultCount      Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model ProjectComparison {
+  id        String                  @id @default(cuid())
+  userId    String
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  summary   String?                 @db.Text
+  items     ProjectComparisonItem[]
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model ProjectComparisonItem {
+  id           String            @id @default(cuid())
+  comparisonId String
+  comparison   ProjectComparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+  repositoryId String
+  repository   Repository        @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  position     Int               @default(0)
+
+  @@unique([comparisonId, repositoryId])
+}
+
+model ApiCache {
+  key       String   @id
+  valueJson Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model AnalysisJob {
+  id                 String    @id @default(cuid())
+  repositoryFullName String
+  status             String    @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  progress           Int       @default(0)
+  forceRefresh       Boolean   @default(false)
+  error              String?   @db.Text
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  completedAt        DateTime?
+
+  @@index([status, createdAt(sort: Asc)])
+}
