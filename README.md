@@ -50,3 +50,22 @@ RepoZeka; geliştiricilerin, girişimcilerin, öğrencilerin ve araştırmacıla
    ```bash
    npm run dev
    ```
+
+## Kendi Bilgisayarınızdan Tek Komutla Canlı Yayın (Docker + Cloudflare Tunnel)
+
+PostgreSQL veya Node.js kurmanıza gerek kalmadan, bilgisayarınızda [Docker Desktop](https://www.docker.com/products/docker-desktop/) yüklüyse:
+
+1. Sadece yerel kullanım için (veritabanı + site otomatik başlar):
+   ```bash
+   docker compose up -d --build
+   ```
+   Site `http://localhost:3000` adresinde hazır olur.
+
+2. **Ücretsiz herkese açık HTTPS linki ile canlı yayın yapmak için:**
+   ```bash
+   docker compose --profile tunnel up -d --build
+   docker compose logs tunnel
+   ```
+   Log çıktısında görünen `https://....trycloudflare.com` adresini herkesle paylaşabilirsiniz!
+
+*(İsteğe bağlı olarak `.env` dosyasına `GITHUB_TOKEN` ve `OPENAI_API_KEY` ekleyip yeniden başlatabilirsiniz.)*

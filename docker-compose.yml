@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: repozeka-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: repozeka
+      POSTGRES_PASSWORD: repozeka_pass
+      POSTGRES_DB: repozeka
+    volumes:
+      - repozeka_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repozeka -d repozeka"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: repozeka-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://repozeka:repozeka_pass@db:5432/repozeka?schema=public
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+
+  # Opsiyonel: Kendi PC'nizden ücretsiz HTTPS canlı yayın (port açmadan)
+  # Çalıştırmak için: docker compose --profile tunnel up -d --build
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: repozeka-tunnel
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    command: tunnel --no-autoupdate --url http://app:3000
+
+volumes:
+  repozeka_pgdata:
